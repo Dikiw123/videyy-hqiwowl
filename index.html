@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="en" developed-by="Dakila Universe">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Videy</title>
+  <link rel="icon" href="https://videy.co/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+  <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        :root {
+            --st: env(safe-area-inset-top, 0px);
+            --pk: #fe2c55;
+            --w6: rgba(255, 255, 255, .6);
+            --w5: rgba(255, 255, 255, .5);
+            --w1: rgba(255, 255, 255, .1)
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none
+        }
+
+        ::-webkit-scrollbar {
+            display: none
+        }
+
+        .app {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column
+        }
+
+        .feed {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            touch-action: pan-x
+        }
+
+        .slides {
+            position: absolute;
+            inset: 0;
+            will-change: transform
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            background: #000
+        }
+
+        .slide.s-next {
+            transform: translateY(100%)
+        }
+
+        .slide.s-prev {
+            transform: translateY(-100%)
+        }
+
+        .slide.s-cur {
+            transform: translateY(0)
+        }
+
+        .slide.anim {
+            transition: transform .38s cubic-bezier(.25, .46, .45, .94)
+        }
+
+        .vc {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .vc video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none
+        }
+
+        .nav-hint {
+            position: absolute;
+            right: 50%;
+            transform: translateX(50%);
+            z-index: 12;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s
+        }
+
+        .nav-hint.top {
+            top: 8px
+        }
+
+        .nav-hint.bot {
+            bottom: 60px
+        }
+
+        .nav-hint.show {
+            opacity: .75
+        }
+
+        .nav-hint i {
+            font-size: 18px
+        }
+
+        .nav-hint span {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .5px
+        }
+
+        .sb {
+            position: absolute;
+            right: 8px;
+            bottom: 10px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px
+        }
+
+        .si {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer
+        }
+
+        .si .iw {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform .15s
+        }
+
+        .si .iw:active {
+            transform: scale(.85)
+        }
+
+        .si .iw i {
+            font-size: 32px;
+            color: #fff
+        }
+
+        .si .ct {
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .si.liked .iw i {
+            color: var(--pk)
+        }
+
+        .si.liked .iw {
+            animation: pop .35s ease
+        }
+
+        .aw {
+            position: relative;
+            margin-bottom: 8px
+        }
+
+        .av {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            background: #2c2c2c;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .af {
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--pk);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .4)
+        }
+
+        .dc {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #1a1a1a;
+            position: relative;
+            animation: spin 4s linear infinite;
+            box-shadow: inset 0 0 0 8px #282828, inset 0 0 0 9px #333
+        }
+
+        .dc::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: 10px;
+            height: 10px;
+            background: #555;
+            border-radius: 50%
+        }
+
+        .fi {
+            position: absolute;
+            bottom: 14px;
+            left: 12px;
+            right: 70px;
+            z-index: 10
+        }
+
+        .fi-r {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, .1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            cursor: pointer
+        }
+
+        .fi-u {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 5px
+        }
+
+        .fi-c {
+            font-size: 14px;
+            color: rgba(255, 255, 255, .9);
+            margin-bottom: 4px;
+            line-height: 1.4
+        }
+
+        .fi-h {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px
+        }
+
+        .fi-m {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, .85)
+        }
+
+        .fi-m i {
+            font-size: 14px;
+            flex-shrink: 0
+        }
+
+        .mt {
+            overflow: hidden;
+            white-space: nowrap;
+            max-width: 180px
+        }
+
+        .mt span {
+            display: inline-block;
+            animation: mq 8s linear infinite
+        }
+
+        .pb {
+            position: absolute;
+            bottom: 2px;
+            left: 0;
+            right: 0;
+            height: 14px;
+            cursor: pointer;
+            z-index: 11;
+            display: flex;
+            align-items: flex-end
+        }
+
+        .pb::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(255, 255, 255, .15)
+        }
+
+        .pf {
+            height: 2px;
+            background: #fff;
+            width: 0;
+            transition: width .1s linear;
+            position: relative;
+            z-index: 1
+        }
+
+        .pf::after {
+            content: '';
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(0, 0, 0, .6)
+        }
+
+        .pi {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .15s, transform .15s
+        }
+
+        .pi.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1)
+        }
+
+        .pi i {
+            font-size: 56px;
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .5))
+        }
+
+        .dh {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            pointer-events: none;
+            z-index: 15;
+            opacity: 0
+        }
+
+        .dh.show {
+            animation: dh .8s ease forwards
+        }
+
+        .dh i {
+            font-size: 100px;
+            color: var(--pk);
+            filter: drop-shadow(0 2px 12px rgba(254, 44, 85, .6))
+        }
+
+
+
+        .em {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            color: var(--w5)
+        }
+
+        .em i {
+            font-size: 60px;
+            opacity: .4
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(1)
+            }
+
+            30% {
+                transform: scale(1.3)
+            }
+
+            100% {
+                transform: scale(1)
+            }
+        }
+
+        @keyframes mq {
+            0% {
+                transform: translateX(0)
+            }
+
+            100% {
+                transform: translateX(-50%)
+            }
+        }
+
+        @keyframes dh {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0)
+            }
+
+            15% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2)
+            }
+
+            30% {
+                transform: translate(-50%, -50%) scale(.95)
+            }
+
+            45%,
+            80% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1)
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.1)
+            }
+        }
+    </style>
+ </head>
+ <body oncontextmenu="return false;">
+  <div class="app">
+   <div class="feed" id="feed">
+    <div class="slides" id="slides">
+     <div class="slide s-cur" id="slide0">
+      <div class="vc" id="vc0">
+       <video id="v0" playsinline preload="auto" src="https://cdn2.videy.co/2p6xo9hu1.mp4" poster="/poster/401.jpg" disablepictureinpicture controlslist="nodownload" onerror="this.onerror=null;this.src='https://vipuy.co/uploads/2p6xo9hu1.mp4';"></video>
+      </div>
+      <div class="pi" id="pi0">
+       <i id="pii0" class="ri-play-fill"></i>
+      </div>
+      <div class="dh" id="dh0">
+       <i class="ri-heart-fill"></i>
+      </div>
+      <div class="sb">
+       <div class="si" id="lb0">
+        <div class="iw">
+         <i class="ri-heart-fill"></i>
+        </div>
+        <span class="ct" id="lc0">394</span>
+       </div>
+       <a href="https://t.me/+tpP-CAXtgqdmYzRl" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"> 
+        <div class="si">
+         <div class="iw">
+          <img src="https://static.vecteezy.com/system/resources/thumbnails/016/716/472/small/telegram-icon-free-png.png" style="width:36px;height:36px;object-fit:contain;">
+         </div>
+         <span class="ct">Telegram</span>
+        </div> 
+       </a>
+       <div class="si">
+        <div class="dc"></div>
+       </div>
+      </div>
+      <div class="fi">
+       <div class="fi-r">
+        <i class="ri-repeat-2-fill"></i> Repost
+       </div>
+       <div class="fi-u">PUTRI SALSA</div>
+       <div class="fi-c">Tonton Video Viral Terbaru 2026</div>
+       <div class="fi-h">#asupan #viral #terbaru</div>
+       <div class="fi-m">
+        <i class="ri-music-2-fill"></i>
+        <div class="mt">
+         <span>ORIGINAL PUTRI SALSA - ORIGINAL PUTRI SALSA</span>
+        </div>
+       </div>
+      </div>
+      <div class="pb" id="pb0">
+       <div class="pf" id="pf0"></div>
+      </div>
+     </div>
+     <div class="slide s-next" id="slide1">
+      <div class="vc" id="vc1"></div>
+      <div class="pi" id="pi1">
+       <i id="pii1" class="ri-play-fill"></i>
+      </div>
+      <div class="dh" id="dh1">
+       <i class="ri-heart-fill"></i>
+      </div>
+      <div class="sb">
+       <div class="si" id="lb1">
+        <div class="iw">
+         <i class="ri-heart-fill"></i>
+        </div>
+        <span class="ct" id="lc1">0</span>
+       </div>
+       <a href="https://t.me/+tpP-CAXtgqdmYzRl" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;"> 
+        <div class="si">
+         <div class="iw">
+          <img src="https://static.vecteezy.com/system/resources/thumbnails/016/716/472/small/telegram-icon-free-png.png" style="width:36px;height:36px;object-fit:contain;">
+         </div>
+         <span class="ct">Telegram</span>
+        </div> 
+       </a>
+       <div class="si">
+        <div class="dc"></div>
+       </div>
+      </div>
+      <div class="fi">
+       <div class="fi-r">
+        <i class="ri-repeat-2-fill"></i> Repost
+       </div>
+       <div class="fi-u">PUTRI SALSA</div>
+       <div class="fi-c">Tonton Video Viral Terbaru 2026</div>
+       <div class="fi-h">#asupan #viral #terbaru</div>
+       <div class="fi-m">
+        <i class="ri-music-2-fill"></i>
+        <div class="mt">
+         <span>ORIGINAL PUTRI SALSA - ORIGINAL PUTRI SALSA</span>
+        </div>
+       </div>
+      </div>
+      <div class="pb" id="pb1">
+       <div class="pf" id="pf1"></div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        !function () {
+            var apiAds = [{"title":"Detik_2","url":"https:\/\/u5s5.com\/4\/9978083"},{"title":"Detik_13","url":"https:\/\/fmt69.com\/4\/9944102"},{"title":"Detik_25","url":"https:\/\/fmt69.com\/4\/9856259"}];
+            var initVid = '2p6xo9hu1';
+            var initVipuy = false;
+            var hist = [{ id: initVid, iv: initVipuy }];
+            var histIdx = 0, curSlot = 0, sliding = false, pendingNext = null;
+
+            function uid() {
+                var k = '_vdid', d = localStorage.getItem(k);
+                if (!d) { d = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); }); localStorage.setItem(k, d); }
+                return d;
+            }
+            function fmt(n) { return n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 >= 1e5 ? 1 : 0).replace(/\.0$/, '') + ' M' : n >= 1e3 ? (n / 1e3).toFixed(n % 1e3 >= 100 ? 1 : 0).replace(/\.0$/, '') + ' K' : '' + n; }
+            function buka(u) { var w = window.open(u, '_blank'); if (w) { w.focus(); } else { var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.style.cssText = 'position:fixed;inset:0;z-index:999999;'; a.onclick = function () { a.remove(); }; document.body.appendChild(a); } }
+            function saved() { return JSON.parse(localStorage.getItem('_vl') || '{}'); }
+
+            var slots = [0, 1].map(function (i) {
+                return {
+                    slide: document.getElementById('slide' + i),
+                    vc: document.getElementById('vc' + i),
+                    pi: document.getElementById('pi' + i),
+                    pii: document.getElementById('pii' + i),
+                    pb: document.getElementById('pb' + i),
+                    pf: document.getElementById('pf' + i),
+                    dh: document.getElementById('dh' + i),
+                    lb: document.getElementById('lb' + i),
+                    lc: document.getElementById('lc' + i),
+                    vid: i === 0 ? initVid : '', iv: i === 0 ? initVipuy : false,
+                    tap: 0, lkBusy: false, drag: false,
+                    ads: {}, pendingAd: '', wt: null
+                };
+            });
+
+            function getVid(slot) { return slot.vc.querySelector('video'); }
+
+            function playSlot(slot) {
+                var v = getVid(slot);
+                if (!v) return;
+                slot.pi.classList.remove('show');
+                slot.pii.className = 'ri-play-fill';
+                v.play().catch(function () { slot.pi.classList.add('show'); });
+            }
+
+            function trackView(slot) {
+                var k = '_vv_' + slot.vid;
+                if (!slot.vid || sessionStorage.getItem(k)) return;
+                var fd = new FormData(); fd.append('vid', slot.vid);
+                fetch('https://vipuy.co/api/view.php', { method: 'POST', body: fd })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) { if (d.success) sessionStorage.setItem(k, '1'); })
+                    .catch(function () { });
+            }
+
+            function likeAct(slot, cb) {
+                if (!slot.vid) return;
+                var fd = new FormData(); fd.append('action', 'like'); fd.append('vid', slot.vid); fd.append('did', uid());
+                fetch(location.pathname, { method: 'POST', body: fd })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) {
+                        slot.lc.textContent = fmt(d.count);
+                        var s = saved();
+                        if (d.active) { slot.lb.classList.add('liked'); s[slot.vid] = 1; }
+                        else { slot.lb.classList.remove('liked'); delete s[slot.vid]; }
+                        localStorage.setItem('_vl', JSON.stringify(s));
+                        if (cb) cb();
+                    }).catch(function () { if (cb) cb(); });
+            }
+
+            function heart(slot) {
+                if (!slot.lb.classList.contains('liked') && !slot.lkBusy) {
+                    slot.lkBusy = true; likeAct(slot, function () { slot.lkBusy = false; });
+                }
+                slot.dh.classList.remove('show'); void slot.dh.offsetWidth; slot.dh.classList.add('show');
+                setTimeout(function () { slot.dh.classList.remove('show'); }, 900);
+            }
+
+            function setupSlot(slot) {
+                var v = getVid(slot);
+                if (!v) return;
+
+                v.addEventListener('timeupdate', function () {
+                    if (!v.duration || slot.drag) return;
+                    slot.pf.style.width = (v.currentTime / v.duration * 100) + '%';
+                    var ct = v.currentTime;
+
+                    if (slot.iv && apiAds) {
+                        apiAds.forEach(function (a) {
+                            var m = a.title.match(/Detik_(\d+)/i);
+                            if (m) { 
+                                var s = parseInt(m[1]); 
+                                if (ct >= s && !slot.ads[s]) { 
+                                    slot.ads[s] = true; 
+                                    if (s <= 2) { buka(a.url); } 
+                                    else { slot.pendingAd = a.url; v.pause(); slot.pi.classList.add('show'); }
+                                } 
+                            }
+                        });
+                    } else if (!slot.iv) {
+                        if (ct >= 2 && !slot.ads[2]) { slot.ads[2] = true; buka('https://crn77.com/4/10500251'); }
+                        else if (ct >= 10 && !slot.ads[10]) { slot.ads[10] = true; slot.pendingAd = 'https://crn77.com/4/10500254'; v.pause(); slot.pi.classList.add('show'); }
+                    }
+                });
+
+                v.addEventListener('ended', function () { slot.pii.className = 'ri-refresh-line'; slot.pi.classList.add('show'); });
+                v.onplay = function () { trackView(slot); };
+
+                if (slot.wt) clearInterval(slot.wt);
+                var wt = 0;
+                slot.wt = setInterval(function () {
+                    if (v.paused || v.ended) return;
+                    wt++;
+                    if (!slot.iv && wt >= 20 && !slot.ads[20]) { slot.ads[20] = true; slot.pendingAd = 'https://s.shopee.co.id/6AgdXTAwzo'; v.pause(); slot.pi.classList.add('show'); }
+                }, 1000);
+
+                slot.vc.addEventListener('click', function () {
+                    if (sliding) return;
+                    if (v.paused || v.ended) {
+                        if (slot.pendingAd) { buka(slot.pendingAd); slot.pendingAd = ''; }
+                        playSlot(slot);
+                    } else {
+                        v.pause(); slot.pi.classList.add('show'); slot.pii.className = 'ri-play-fill';
+                    }
+                });
+
+                function seek(e) {
+                    if (!v.duration) return;
+                    var r = slot.pb.getBoundingClientRect(), cx = e.clientX != null ? e.clientX : (e.touches && e.touches[0].clientX);
+                    var p = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+                    slot.pf.style.width = (p * 100) + '%';
+                    if (!slot.drag) v.currentTime = p * v.duration; else v._pt = p * v.duration;
+                }
+                slot.pb.addEventListener('mousedown', function (e) { slot.drag = true; seek(e); });
+                slot.pb.addEventListener('touchstart', function (e) { slot.drag = true; seek(e); }, { passive: false });
+                slot.pb.addEventListener('click', seek);
+                window.addEventListener('mousemove', function (e) { if (slot.drag) seek(e); });
+                window.addEventListener('touchmove', function (e) { if (slot.drag) seek(e); }, { passive: false });
+                window.addEventListener('mouseup', function () { if (slot.drag) { slot.drag = false; v.currentTime = v._pt || v.currentTime; } });
+                window.addEventListener('touchend', function () { if (slot.drag) { slot.drag = false; v.currentTime = v._pt || v.currentTime; } });
+
+                slot.lb.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (!slot.lkBusy) { slot.lkBusy = true; likeAct(slot, function () { slot.lkBusy = false; }); }
+                });
+
+                var s = saved(); if (slot.vid && s[slot.vid]) slot.lb.classList.add('liked');
+            }
+
+            function loadSlot(idx, videoId, iv, url, likes) {
+                var slot = slots[idx];
+                slot.vid = videoId; slot.iv = iv;
+                slot.ads = {}; slot.pendingAd = '';
+                slot.lkBusy = false; slot.drag = false;
+                slot.pf.style.width = '0%';
+                slot.pi.classList.remove('show');
+                slot.lb.classList.remove('liked');
+                slot.lc.textContent = fmt(likes || 0);
+                if (slot.wt) { clearInterval(slot.wt); slot.wt = null; }
+
+                var old = getVid(slot);
+                if (old) { old.pause(); old.removeAttribute('src'); old.load(); old.remove(); }
+
+                var el = document.createElement('video');
+                el.setAttribute('playsinline', ''); el.setAttribute('preload', 'auto');
+                el.setAttribute('disablePictureInPicture', ''); el.setAttribute('controlsList', 'nodownload');
+                el.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;';
+                el.src = url || (iv ? 'https://vipuy.co/uploads/' + videoId + '.mp4' : 'https://cdn2.videy.co/' + videoId + '.mp4');
+                el.onerror = function () {
+                    if (!el._fb) { el._fb = true; el.src = iv ? 'https://cdn2.videy.co/' + videoId + '.mp4' : 'https://vipuy.co/uploads/' + videoId + '.mp4'; }
+                };
+                slot.vc.appendChild(el);
+
+                var s = saved(); if (s[videoId]) slot.lb.classList.add('liked');
+                setupSlot(slot);
+            }
+
+            function fetchNext(cb) {
+                fetch(location.pathname + '?rand=1')
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) { cb(d && d.id ? d : null); })
+                    .catch(function () { cb(null); });
+            }
+
+            function preload() { fetchNext(function (d) { if (d) pendingNext = d; }); }
+
+            function updateHints() { }
+
+            function transition(dir) {
+                var isPrev = dir === 'prev';
+                if (sliding || (isPrev && histIdx <= 0)) return;
+                sliding = true;
+
+                var entry = isPrev ? hist[histIdx - 1] : (pendingNext || { id: initVid, iv: initVipuy, url: '', likes: 0 });
+                if (!isPrev) pendingNext = null;
+
+                var from = curSlot, to = 1 - curSlot;
+                loadSlot(to, entry.id, entry.iv, entry.url || '', entry.likes || 0);
+                slots[to].slide.className = 'slide ' + (isPrev ? 's-prev' : 's-next');
+
+                requestAnimationFrame(function () {
+                    slots[to].slide.classList.add('anim');
+                    slots[from].slide.classList.add('anim');
+                    requestAnimationFrame(function () {
+                        slots[to].slide.className = 'slide s-cur anim';
+                        slots[from].slide.className = 'slide ' + (isPrev ? 's-next' : 's-prev') + ' anim';
+                        slots[to].slide.addEventListener('transitionend', function done() {
+                            slots[to].slide.removeEventListener('transitionend', done);
+                            slots[from].slide.classList.remove('anim');
+                            slots[to].slide.classList.remove('anim');
+                            var ov = getVid(slots[from]); if (ov) { ov.pause(); ov.currentTime = 0; }
+                            curSlot = to;
+                            if (isPrev) histIdx--;
+                            else { hist.push({ id: entry.id, iv: entry.iv, url: entry.url || '' }); histIdx = hist.length - 1; }
+                            sliding = false;
+                            updateHints();
+                            if (!isPrev) preload();
+                            playSlot(slots[to]);
+                        });
+                    });
+                });
+            }
+
+
+
+            setupSlot(slots[0]);
+            slots[0].pi.classList.add('show');
+            preload();
+            updateHints();
+        }();
+    </script>
+  <script type="text/javascript">var _Hasync = _Hasync || [];
+        _Hasync.push(['Histats.start', '1,5011336,4,0,0,0,00010000']);
+        _Hasync.push(['Histats.fasi', '1']);
+        _Hasync.push(['Histats.track_hits', '']);
+        (function () {
+            var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+            hs.src = ('//s10.histats.com/js15_as.js');
+            (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+        })();</script>
+  <noscript>
+   <a href="/" target="_blank"><img src="//sstatic1.histats.com/0.gif?5011336&amp;101" alt="" border="0"></a>
+  </noscript>
+  <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f7071456e5a8bcc',t:'MTc3Nzk5MTQxOQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+ </body>
+</html>
